@@ -7,6 +7,10 @@
   ];
 
   languages = {
+    javascript = {
+      enable = true;
+      pnpm.enable = true;
+    };
     java = {
       enable = true;
       jdk.package = pkgs.openjdk25;
