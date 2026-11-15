@@ -7,7 +7,7 @@ enum EventType(val name: String):
   case Sms extends EventType("sms")
 
 enum Channel(val name: String):
-  case AdminPhone extends Channel("admin-phone")
+  case AdminPhone extends Channel("org-admin-phone")
 
 object Zulip:
   lazy val backend = DefaultSyncBackend()
