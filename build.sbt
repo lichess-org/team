@@ -1,6 +1,6 @@
 inThisBuild(
   Seq(
-    scalaVersion := "3.10.0",
+    scalaVersion := "3.10.1",
     organization := "org.lichess",
     semanticdbEnabled := true,
     semanticdbVersion := scalafixSemanticdb.revision,
@@ -17,10 +17,10 @@ lazy val app = (project in file("."))
     libraryDependencies ++= Seq(
       "com.lihaoyi" %% "cask" % "0.11.3",
       "com.lihaoyi" %% "scalatags" % "0.13.1",
-      "com.softwaremill.sttp.client4" %% "circe" % "4.1.1",
+      "com.softwaremill.sttp.client4" %% "circe" % "4.1.5",
       "org.scala-lang" %% "toolkit" % "0.9.2",
       "org.scala-lang" %% "toolkit-test" % "0.9.2" % Test,
-      "com.outr" %% "scribe" % "3.19.0",
+      "com.outr" %% "scribe" % "3.19.1",
     ),
     fork := true,
     Compile / mainClass  := Some("App"),
