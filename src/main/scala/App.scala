@@ -96,6 +96,7 @@ object App extends cask.MainRoutes:
   def healthcheck(): Response[String] =
     val errors = List(
       Authentik.version(),
+      Authentik.canViewUsers(),
       Grafana.org(),
       Twilio.healthcheck(),
       Zulip.healthcheck()
@@ -169,6 +170,19 @@ object App extends cask.MainRoutes:
   @cask.get("/api/v3/admin/version/")
   def devAuthentikVersion() =
     if devMode then cask.Response("{}", headers = Seq(ContentType -> "application/json"))
+    else cask.Response("", statusCode = 404)
+
+  @cask.get("/api/v3/core/users/")
+  def devAuthentikUsers(
+      @unused page_size: Option[String] = None,
+      @unused username: Option[String] = None,
+      @unused include_groups: Option[String] = None
+  ) =
+    if devMode then
+      cask.Response(
+        """{"results":[{"groups_obj":[{"name":"grafana-mods"}]}]}""",
+        headers = Seq(ContentType -> "application/json")
+      )
     else cask.Response("", statusCode = 404)
 
   @cask.get("/if/flow/:flowSlug")

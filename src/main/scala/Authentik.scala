@@ -32,6 +32,18 @@ object Authentik:
       .body
       .map(_.results.flatMap(_.groups_obj).map(_.name).toSet)
 
+  // Without the "view user" permission Authentik answers 403 or, for a list, hides every user, so an empty list fails too.
+  def canViewUsers() =
+    baseRequest
+      .get(uri"$host/api/v3/core/users/?page_size=1")
+      .response(asJson[AuthentikUsersResponse])
+      .send(backend)
+      .body
+      .flatMap(users =>
+        if users.results.nonEmpty then Right(())
+        else Left(Exception("AUTHENTIK_TOKEN can't view users: give its user the \"view user\" permission"))
+      )
+
   def version() =
     baseRequest
       .get(uri"$host/api/v3/admin/version/")
