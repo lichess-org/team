@@ -212,6 +212,7 @@ object App extends cask.MainRoutes:
                 .left
                 .map(e => s"Failed to add $username to Grafana team: ${e.getMessage}")
               _ = scribe.info(s"Added $username to Grafana team")
+              _ <- syncModUsernamesTeam(username, user.id)
             yield ()
             result.fold(
               errorMsg =>
@@ -220,6 +221,29 @@ object App extends cask.MainRoutes:
               _ => cask.Response("OK - Event processed successfully")
             )
           else cask.Response("OK - Ignored event")
+
+  // Puts the user in the Grafana mod-usernames team if they're in the Authentik group, and takes them out if not.
+  private def syncModUsernamesTeam(username: String, userId: Int): Either[String, Unit] =
+    val teamId = Grafana.modUsernamesTeamId
+    if teamId.isEmpty then Right(())
+    else
+      (for
+        groups <- Authentik.groups(username)
+        wanted = groups.contains(Grafana.modUsernamesGroup)
+        members <- Grafana.teamMemberIds(teamId)
+        _ <-
+          if wanted && !members(userId) then
+            Grafana
+              .addTeamMember(userId, teamId)
+              .map(_ => scribe.info(s"Added $username to Grafana mod-usernames team"))
+          else if !wanted && members(userId) then
+            Grafana
+              .removeTeamMember(userId, teamId)
+              .map(_ => scribe.info(s"Removed $username from Grafana mod-usernames team"))
+          else Right(())
+      yield ()).left.map(e =>
+        s"Failed to sync $username's Grafana mod-usernames team membership: ${e.getMessage}"
+      )
 
   initialize()
 

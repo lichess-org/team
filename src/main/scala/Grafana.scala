@@ -11,6 +11,10 @@ object Grafana:
   lazy val user = Env.get("GRAFANA_USER")
   lazy val password = Env.get("GRAFANA_PASSWORD")
   lazy val teamId = Env.get("GRAFANA_LICHESS_TEAM_ID")
+  // Members of this Authentik group go in the Grafana team "Lichess - mod-usernames"; everyone else is taken out.
+  // Leave the team id unset to skip it.
+  lazy val modUsernamesGroup = Env.get("AUTHENTIK_MOD_USERNAMES_GROUP", "grafana-mods")
+  lazy val modUsernamesTeamId = Env.get("GRAFANA_LICHESS_MOD_TEAM_ID")
 
   private lazy val baseRequest = basicRequest.auth.basic(user, password)
 
@@ -28,7 +32,7 @@ object Grafana:
       .send(backend)
       .body
 
-  def addTeamMember(userId: Int) =
+  def addTeamMember(userId: Int, teamId: String = teamId) =
     baseRequest
       .post(uri"$host/api/teams/$teamId/members")
       .body(GrafanaAddMemberRequest(userId).asJson.noSpaces)
@@ -43,9 +47,26 @@ object Grafana:
         case e => Left(e)
       }
 
+  def teamMemberIds(teamId: String) =
+    baseRequest
+      .get(uri"$host/api/teams/$teamId/members")
+      .response(asJson[List[GrafanaTeamMember]])
+      .send(backend)
+      .body
+      .map(_.map(_.userId).toSet)
+
+  def removeTeamMember(userId: Int, teamId: String) =
+    baseRequest
+      .delete(uri"$host/api/teams/$teamId/members/$userId")
+      .response(asJson[GrafanaMessageResponse])
+      .send(backend)
+      .body
+
 case class GrafanaOrgResponse(id: Int, name: String) derives Decoder
 
 case class GrafanaUserResponse(id: Int) derives Decoder
+
+case class GrafanaTeamMember(userId: Int) derives Decoder
 
 case class GrafanaAddMemberRequest(userId: Int) derives Encoder
 

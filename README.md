@@ -33,6 +33,7 @@ GRAFANA_HOST=https://example.com \
 GRAFANA_USER=admin \
 GRAFANA_PASSWORD=password \
 GRAFANA_LICHESS_TEAM_ID=abc \
+GRAFANA_LICHESS_MOD_TEAM_ID=def \
 sbt app/run
 # open http://localhost:8000/
 ```

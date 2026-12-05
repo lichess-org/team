@@ -23,6 +23,15 @@ object Authentik:
       .body
       .map(invite => uri"$host/if/flow/${invitationFlow}/?${Map("itoken" -> invite.pk)}")
 
+  // Names of the groups the user with this username is in; empty if there is no such user.
+  def groups(username: String) =
+    baseRequest
+      .get(uri"$host/api/v3/core/users/?username=$username&include_groups=true")
+      .response(asJson[AuthentikUsersResponse])
+      .send(backend)
+      .body
+      .map(_.results.flatMap(_.groups_obj).map(_.name).toSet)
+
   def version() =
     baseRequest
       .get(uri"$host/api/v3/admin/version/")
@@ -41,3 +50,9 @@ case class AuthentikInvitationResponse(
 ) derives Decoder
 
 case class AuthentikVersionResponse() derives Decoder
+
+case class AuthentikGroup(name: String) derives Decoder
+
+case class AuthentikUser(groups_obj: List[AuthentikGroup]) derives Decoder
+
+case class AuthentikUsersResponse(results: List[AuthentikUser]) derives Decoder
