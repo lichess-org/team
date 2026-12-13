@@ -76,7 +76,11 @@ object App extends cask.MainRoutes:
             s"Unauthorized: ${me.username} is not a member of `$lichessTeam`"
           )
           inviteLink <- Authentik
-            .inviteLink(s"lichess-${me.username}", Map("lichess" -> me.username))
+            .inviteLink(
+              s"lichess-${me.username}",
+              // `attributes.*` keys are saved to the new user's attributes by the flow's User Write stage
+              Map("lichess" -> me.username, "attributes.lichess" -> me.username)
+            )
             .left
             .map(e => s"Failed to create invitation for ${me.username}: ${e.getMessage}")
           _ = scribe.info(s"Success: Invite link generated for ${me.username}")
